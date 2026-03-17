@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pink To-Do List</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#ffd6e0,#ffeaf4);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* CARD */
+.container{
+width:420px;
+background:#fff0f5;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(255,182,193,0.3);
+}
+
+/* TITLE */
+h2{
+text-align:center;
+color:#d63384;
+margin-bottom:15px;
+}
+
+/* INPUT */
+.input-area{
+display:flex;
+gap:10px;
+margin-bottom:10px;
+}
+
+input{
+flex:1;
+padding:12px;
+border-radius:10px;
+border:1px solid #ffc2d1;
+outline:none;
+background:white;
+}
+
+/* BUTTON */
+button{
+padding:12px;
+border:none;
+border-radius:10px;
+background:#ff8fab;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff5d8f;
+}
+
+/* SEARCH */
+.search{
+margin-bottom:10px;
+}
+
+/* TASK */
+.task{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:white;
+padding:10px;
+margin-top:8px;
+border-radius:10px;
+border:1px solid #ffe0ea;
+}
+
+/* DONE */
+.done{
+text-decoration:line-through;
+color:#999;
+}
+
+/* ACTION */
+.actions button{
+font-size:12px;
+padding:5px 8px;
+margin-left:5px;
+}
+
+/* PROGRESS */
+.progress{
+margin-top:15px;
+height:8px;
+background:#ffe0ea;
+border-radius:10px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:#ff8fab;
+border-radius:10px;
+}
+
+.info{
+margin-top:5px;
+font-size:13px;
+text-align:center;
+color:#b03060;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>💗 My To-Do List</h2>
+
+<div class="input-area">
+<input id="input" placeholder="Tambah tugas...">
+<button onclick="addTask()">Tambah</button>
+</div>
+
+<input id="search" class="search" placeholder="Cari tugas...">
+
+<div id="list"></div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="info" id="info"></div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function addTask(){
+let input=document.getElementById("input");
+
+if(input.value.trim()==="") return;
+
+tasks.push({text:input.value,done:false});
+input.value="";
+
+save();
+render();
+}
+
+function toggle(i){
+tasks[i].done=!tasks[i].done;
+save();
+render();
+}
+
+function deleteTask(i){
+tasks.splice(i,1);
+save();
+render();
+}
+
+function editTask(i){
+let newText=prompt("Edit tugas:",tasks[i].text);
+if(newText){
+tasks[i].text=newText;
+save();
+render();
+}
+}
+
+function render(){
+
+let list=document.getElementById("list");
+let keyword=document.getElementById("search").value.toLowerCase();
+
+list.innerHTML="";
+
+tasks.forEach((t,i)=>{
+
+if(!t.text.toLowerCase().includes(keyword)) return;
+
+let div=document.createElement("div");
+div.className="task";
+
+let span=document.createElement("span");
+span.textContent=t.text;
+
+if(t.done) span.classList.add("done");
+
+span.onclick=()=>toggle(i);
+
+let actions=document.createElement("div");
+actions.className="actions";
+
+let edit=document.createElement("button");
+edit.textContent="Edit";
+edit.onclick=()=>editTask(i);
+
+let del=document.createElement("button");
+del.textContent="Hapus";
+del.onclick=()=>deleteTask(i);
+
+actions.appendChild(edit);
+actions.appendChild(del);
+
+div.appendChild(span);
+div.appendChild(actions);
+
+list.appendChild(div);
+
+});
+
+updateProgress();
+}
+
+function updateProgress(){
+
+let total=tasks.length;
+let done=tasks.filter(t=>t.done).length;
+let percent= total? (done/total)*100 : 0;
+
+document.getElementById("bar").style.width=percent+"%";
+document.getElementById("info").textContent=
+done+" dari "+total+" selesai";
+}
+
+document.getElementById("input")
+.addEventListener("keypress",e=>{
+if(e.key==="Enter") addTask();
+});
+
+document.getElementById("search")
+.addEventListener("input",render);
+
+render();
+
+</script>
+
+</body>
+</html>
